@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% block heading %}Datasets and model{% endblock %}
+{% block content %}
+<div class="grid2">
+  <div class="panel stack"><h3>Model</h3>
+    {% if metrics %}<ul class="list"><li>Training examples<span>{{ metrics.examples }}</span></li><li>Intents<span>{{ metrics.intents }}</span></li><li>Cross-validation accuracy<span>{{ ((metrics.cv_accuracy or 0) * 100)|round(1) }}%</span></li></ul>{% else %}<p class="muted">No model trained yet. It trains automatically on first use, or click Retrain.</p>{% endif %}
+    <form method="post" action="{{ url_for('admin.dataset_retrain') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn primary" type="submit">Retrain model</button></form>
+  </div>
+  <div class="panel stack"><h3>Test the classifier</h3>
+    <form class="row" method="get"><input name="q" value="{{ test or '' }}" placeholder="Type a sentence" aria-label="Test sentence"><button class="btn" type="submit">Predict</button></form>
+    {% if preds %}<ul class="list">{% for t, p in preds %}<li>{{ t }}<span>{{ (p * 100)|round(1) }}%</span></li>{% endfor %}</ul>{% endif %}
+  </div>
+</div>
+<form class="panel stack" method="post" action="{{ url_for('admin.dataset_save') }}">
+  <h3>Add or edit an intent</h3>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="tag" placeholder="intent_tag (existing tags are updated)" required maxlength="30" aria-label="Intent tag">
+  <textarea name="patterns" rows="4" placeholder="Example sentences, one per line (at least 3)" required aria-label="Patterns"></textarea>
+  <textarea name="responses" rows="3" placeholder="Responses, one per line. You can use {name} and {bot}. Leave empty to keep built-in behaviour." aria-label="Responses"></textarea>
+  <button class="btn primary" type="submit">Save intent</button>
+</form>
+<div class="panel table-wrap"><table><thead><tr><th>Intent</th><th>Examples</th><th>Type</th><th>Sample</th><th></th></tr></thead><tbody>
+{% for i in intents %}<tr><td><strong>{{ i.tag }}</strong></td><td>{{ i.patterns|length }}</td><td>{{ 'built-in' if i.tag in core else 'custom' }}</td><td class="muted small">{{ i.patterns[:2]|join(' / ') }}</td>
+<td>{% if i.tag not in core %}<form method="post" action="{{ url_for('admin.dataset_delete', tag=i.tag) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger" type="submit">Delete</button></form>{% endif %}</td></tr>{% endfor %}
+</tbody></table></div>
+{% endblock %}

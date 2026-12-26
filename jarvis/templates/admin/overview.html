@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block heading %}Overview{% endblock %}
+{% block content %}
+<div class="stats">
+  {% for k, v in stats.items() %}<div class="stat panel"><div class="num">{{ v }}</div><div class="muted">{{ k|capitalize }}</div></div>{% endfor %}
+</div>
+<div class="grid2">
+  <div class="panel"><h3>Latest user messages</h3><ul class="list">{% for m in recent %}<li>{{ m.content[:90] }}<span class="muted small">{{ m.created_at.strftime('%d %b %H:%M') }}</span></li>{% else %}<li class="muted">No messages yet.</li>{% endfor %}</ul></div>
+  <div class="panel"><h3>Engine</h3><ul class="list"><li>Cloud AI provider<span>{{ provider or 'none (local NLP only)' }}</span></li><li>Intent model<span>TF-IDF + Logistic Regression</span></li></ul></div>
+</div>
+{% endblock %}

@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Create account' if mode == 'register' else 'Sign in' }}{% endblock %}
+{% block bodyclass %}auth-page{% endblock %}
+{% block body %}
+
+<main class="auth-wrap">
+  <section class="auth-hero">
+    <canvas class="orb-canvas" id="authOrb" width="420" height="420" aria-hidden="true"></canvas>
+    <h1>{{ bot_name }}</h1>
+    <p>Your personal AI assistant. Talk to it, type to it, and let it run your day.</p>
+  </section>
+  <section class="auth-card panel">
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="Toggle light and dark mode"><svg class="ico"><use href="#i-sun"/></svg></button>
+    {% if mode == 'closed' %}
+      <h2>Registration is closed</h2>
+      <p class="muted">An administrator has disabled new accounts.</p>
+      <a class="btn" href="{{ url_for('auth.login') }}">Back to sign in</a>
+    {% else %}
+      <h2>{{ 'Create your account' if mode == 'register' else 'Sign in' }}</h2>
+      {% if error %}<div class="alert error" role="alert">{{ error }}</div>{% endif %}
+      <form method="post" autocomplete="on">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        {% if mode == 'register' %}
+          <label>Username<input name="username" required minlength="3" maxlength="32" autocomplete="username"></label>
+          <label>Email<input name="email" type="email" required maxlength="120" autocomplete="email"></label>
+          <label>Password<input name="password" type="password" required minlength="8" autocomplete="new-password"></label>
+          <label>Confirm password<input name="confirm" type="password" required autocomplete="new-password"></label>
+          <button class="btn primary" type="submit">Create account</button>
+          <p class="muted small">Already registered? <a href="{{ url_for('auth.login') }}">Sign in</a></p>
+        {% else %}
+          <label>Username or email<input name="username" required autocomplete="username" autofocus></label>
+          <label>Password<input name="password" type="password" required autocomplete="current-password"></label>
+          <label class="check"><input type="checkbox" name="remember"> Keep me signed in</label>
+          <button class="btn primary" type="submit">Sign in</button>
+          <p class="muted small">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+        {% endif %}
+      </form>
+    {% endif %}
+  </section>
+</main>
+{% include "_sprite.html" %}
+{% include "_footer.html" %}
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/orb.js') }}"></script>
+<script src="{{ url_for('static', filename='js/auth.js') }}"></script>{% endblock %}

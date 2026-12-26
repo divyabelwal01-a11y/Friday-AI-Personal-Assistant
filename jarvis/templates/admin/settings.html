@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block heading %}Chatbot settings{% endblock %}
+{% block content %}
+<div class="grid2">
+<form class="panel stack" method="post">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Assistant name<input name="bot_name" value="{{ cfg.bot_name }}" maxlength="30"></label>
+  <label>Greeting line<input name="greeting" value="{{ cfg.greeting }}" maxlength="200"></label>
+  <label>Confidence threshold (below this Friday falls back) <input name="confidence_threshold" type="number" step="0.01" min="0.05" max="0.95" value="{{ cfg.confidence_threshold }}"></label>
+  <label>Conversation context turns sent to the AI<input name="context_turns" type="number" min="1" max="20" value="{{ cfg.context_turns }}"></label>
+  <label>News RSS feed<input name="news_feed" value="{{ cfg.news_feed }}" maxlength="300"></label>
+  <label>Default city<input name="default_city" value="{{ cfg.default_city }}" maxlength="60"></label>
+  <label class="check"><input type="checkbox" name="ai_enabled" {{ 'checked' if cfg.ai_enabled == 'true' }}> Use cloud AI for open questions (when a key is set)</label>
+  <label class="check"><input type="checkbox" name="registration_open" {{ 'checked' if cfg.registration_open == 'true' }}> Allow new registrations</label>
+  <label class="check"><input type="checkbox" name="automation_enabled" {{ 'checked' if cfg.automation_enabled == 'true' }}> Allow desktop automation</label>
+  <button class="btn primary" type="submit">Save settings</button>
+</form>
+<div class="panel"><h3>API configuration</h3>
+  <p class="muted">Keys are read from environment variables (.env file) and never stored in the database or shown here.</p>
+  <ul class="list"><li>Active provider<span>{{ provider or 'none' }}</span></li><li>Last API error<span>{{ llm_error or 'none' }}</span></li></ul></div>
+</div>
+{% endblock %}

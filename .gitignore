@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Environment variables
+.env
+.env.*
+
+# Database
+*.db
+instance/
+
+# IDE
+.vscode/
+
+# Logs
+*.log
+
+# Cache
+.pytest_cache/

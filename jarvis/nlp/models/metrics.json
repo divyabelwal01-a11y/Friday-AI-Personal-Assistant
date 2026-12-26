@@ -1,0 +1,7 @@
+{
+  "examples": 797,
+  "intents": 43,
+  "min_examples_per_intent": 8,
+  "cv_folds": 5,
+  "cv_accuracy": 0.8896
+}

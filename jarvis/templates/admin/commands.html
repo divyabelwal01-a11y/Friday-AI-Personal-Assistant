@@ -1,0 +1,11 @@
+{% extends "admin/base.html" %}
+{% block heading %}Authorized commands{% endblock %}
+{% block content %}
+<div class="alert info">Commands run with a fixed argument list and no shell, only on this computer, only after the user confirms. Users cannot change the arguments.</div>
+<form class="panel inline-form" method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input name="name" placeholder="Name (what users say)" required maxlength="60" aria-label="Command name"><input name="argv" placeholder="Command line, e.g. ipconfig /all" required aria-label="Command line"><input name="description" placeholder="Description" maxlength="200" aria-label="Description"><button class="btn primary" type="submit">Authorize</button></form>
+<div class="panel table-wrap"><table><thead><tr><th>Name</th><th>Arguments</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in cmds %}<tr><td><strong>{{ c.name }}</strong><div class="muted small">{{ c.description }}</div></td><td class="muted small">{{ c.argv_list()|join(' ') }}</td><td>{{ 'enabled' if c.enabled else 'disabled' }}</td>
+<td class="row"><form method="post" action="{{ url_for('admin.command_op', cid=c.id, op='toggle') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small">Toggle</button></form><form method="post" action="{{ url_for('admin.command_op', cid=c.id, op='delete') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="4" class="muted">No commands authorized yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}

@@ -1,0 +1,196 @@
+{% extends "base.html" %}
+{% block title %}Assistant{% endblock %}
+{% block bodyclass %}app-body{% endblock %}
+{% block body %}
+{% include "_sprite.html" %}
+<div class="app" id="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand"><canvas class="orb-canvas" data-orb width="64" height="64" aria-hidden="true"></canvas><span id="brandName">{{ bot_name }}</span></div>
+    <nav class="nav" aria-label="Main">
+      <button data-view="dashboard" class="active"><svg class="ico"><use href="#i-home"/></svg>Dashboard</button>
+      <button data-view="chat"><svg class="ico"><use href="#i-chat"/></svg>Chat</button>
+      <button data-view="tasks"><svg class="ico"><use href="#i-check"/></svg>Tasks</button>
+      <button data-view="notes"><svg class="ico"><use href="#i-note"/></svg>Notes</button>
+      <button data-view="calendar"><svg class="ico"><use href="#i-calendar"/></svg>Calendar</button>
+      <button data-view="reminders"><svg class="ico"><use href="#i-bell"/></svg>Reminders</button>
+      <button data-view="documents"><svg class="ico"><use href="#i-file"/></svg>Documents</button>
+      <button data-view="history"><svg class="ico"><use href="#i-history"/></svg>History</button>
+      <button data-view="settings"><svg class="ico"><use href="#i-gear"/></svg>Settings</button>
+      {% if current_user.is_admin %}<a class="navlink" href="{{ url_for('admin.overview') }}"><svg class="ico"><use href="#i-shield"/></svg>Admin</a>{% endif %}
+    </nav>
+    <div class="side-foot">
+      <div class="user-chip"><span class="avatar">{{ current_user.username[:1]|upper }}</span><span>{{ current_user.username }}</span></div>
+      <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="ghost" type="submit"><svg class="ico"><use href="#i-logout"/></svg>Sign out</button></form>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim"></div>
+
+  <main class="main">
+    <header class="topbar">
+      <button class="icon-btn only-mobile" id="menuBtn" aria-label="Open menu"><svg class="ico"><use href="#i-menu"/></svg></button>
+      <h1 id="viewTitle">Dashboard</h1>
+      <span class="pill" id="aiPill" title="Which engine answers open questions">Local NLP</span>
+      <span class="grow"></span>
+      <button class="icon-btn" id="topMic" aria-label="Talk to {{ bot_name }}" title="Talk"><svg class="ico"><use href="#i-mic"/></svg></button>
+      <button class="icon-btn" data-theme-toggle aria-label="Toggle light and dark mode"><svg class="ico"><use href="#i-sun"/></svg></button>
+    </header>
+
+    <div class="content">
+      <!-- Dashboard -->
+      <section class="view active" id="view-dashboard">
+        <div class="hero panel">
+          <canvas class="orb-canvas big" data-orb width="320" height="320" aria-hidden="true"></canvas>
+          <div class="hero-text">
+            <h2 id="heroGreeting">Hello</h2>
+            <p class="muted" id="heroSub">Tap the orb or press the microphone and start talking.</p>
+            <div class="chips" id="heroChips"></div>
+            <div class="hero-actions"><button class="btn primary" id="heroTalk"><svg class="ico"><use href="#i-mic"/></svg>Talk to me</button><button class="btn" data-go="chat">Open chat</button></div>
+          </div>
+        </div>
+        <div class="stats" id="stats"></div>
+        <div class="grid2">
+          <div class="panel" id="weatherCard"><h3>Weather</h3><p class="muted">Loading...</p></div>
+          <div class="panel"><h3>Headlines</h3><ul class="list" id="newsList"><li class="muted">Loading...</li></ul></div>
+          <div class="panel"><h3>Next tasks</h3><ul class="list" id="dashTasks"></ul></div>
+          <div class="panel"><h3>Upcoming</h3><ul class="list" id="dashEvents"></ul></div>
+        </div>
+      </section>
+
+      <!-- Chat -->
+      <section class="view" id="view-chat">
+        <div class="chat panel">
+          <div class="chat-head"><canvas class="orb-canvas" data-orb width="56" height="56" aria-hidden="true"></canvas><div><strong>{{ bot_name }}</strong><div class="muted small" id="chatState">Ready</div></div><span class="grow"></span><button class="btn small" id="newChat"><svg class="ico"><use href="#i-plus"/></svg>New chat</button></div>
+          <div class="messages" id="messages" aria-live="polite"></div>
+          <div class="chips" id="chatChips"></div>
+          <canvas id="wave" class="wave" width="800" height="48" aria-hidden="true"></canvas>
+          <form class="composer" id="composer">
+            <input id="chatInput" placeholder="Ask anything, or say a command..." maxlength="2000" autocomplete="off" aria-label="Message">
+            <button type="button" class="icon-btn mic" id="micBtn" aria-label="Start voice input"><svg class="ico"><use href="#i-mic"/></svg></button>
+            <button type="submit" class="icon-btn send" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tasks -->
+      <section class="view" id="view-tasks">
+        <form class="panel inline-form" id="taskForm">
+          <input name="title" placeholder="New task" required maxlength="200" aria-label="Task title">
+          <select name="priority" aria-label="Priority"><option value="medium">Medium</option><option value="high">High</option><option value="low">Low</option></select>
+          <input name="due_date" type="datetime-local" aria-label="Due date">
+          <button class="btn primary" type="submit"><svg class="ico"><use href="#i-plus"/></svg>Add task</button>
+        </form>
+        <div class="tabs" id="taskTabs"><button data-f="open" class="active">Open</button><button data-f="done">Done</button><button data-f="">All</button></div>
+        <ul class="list cards" id="taskList"></ul>
+      </section>
+
+      <!-- Notes -->
+      <section class="view" id="view-notes">
+        <form class="panel stack" id="noteForm">
+          <input name="title" placeholder="Title (optional)" maxlength="120" aria-label="Note title">
+          <textarea name="content" placeholder="Write a note..." rows="3" required aria-label="Note content"></textarea>
+          <div class="row"><button class="btn primary" type="submit" id="noteSave">Save note</button><button class="btn" type="button" id="noteCancel" hidden>Cancel edit</button></div>
+        </form>
+        <div class="notes-grid" id="noteGrid"></div>
+      </section>
+
+      <!-- Calendar -->
+      <section class="view" id="view-calendar">
+        <div class="grid2 wide-left">
+          <div class="panel">
+            <div class="cal-head"><button class="icon-btn" id="calPrev" aria-label="Previous month"><svg class="ico flip"><use href="#i-chev"/></svg></button><h3 id="calTitle"></h3><button class="icon-btn" id="calNext" aria-label="Next month"><svg class="ico"><use href="#i-chev"/></svg></button></div>
+            <div class="cal" id="calGrid"></div>
+          </div>
+          <div class="stack">
+            <form class="panel stack" id="eventForm">
+              <h3>Add event</h3>
+              <input name="title" placeholder="Title" required maxlength="200" aria-label="Event title">
+              <input name="start" type="datetime-local" required aria-label="Start">
+              <input name="location" placeholder="Location (optional)" maxlength="200" aria-label="Location">
+              <button class="btn primary" type="submit">Add event</button>
+            </form>
+            <div class="panel"><h3 id="dayTitle">Events</h3><ul class="list" id="dayEvents"></ul></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reminders -->
+      <section class="view" id="view-reminders">
+        <form class="panel inline-form" id="reminderForm">
+          <input name="title" placeholder="What should I remind you about?" maxlength="200" aria-label="Reminder text">
+          <input name="remind_at" type="datetime-local" required aria-label="When">
+          <select name="kind" aria-label="Type"><option value="reminder">Reminder</option><option value="alarm">Alarm</option></select>
+          <button class="btn primary" type="submit">Set</button>
+        </form>
+        <ul class="list cards" id="reminderList"></ul>
+      </section>
+
+      <!-- Documents + Vision -->
+      <section class="view" id="view-documents">
+        <div class="grid2">
+          <div class="panel stack">
+            <h3>Documents</h3>
+            <p class="muted small">PDF, TXT, MD, DOCX, CSV and code files. Text is extracted on this server.</p>
+            <form class="row" id="docForm"><input type="file" name="file" id="docFile" required aria-label="Document file"><button class="btn primary" type="submit">Upload</button></form>
+            <ul class="list" id="docList"></ul>
+            <div class="stack" id="docOut" hidden></div>
+          </div>
+          <div class="panel stack">
+            <h3>Vision</h3>
+            <p class="muted small">Upload an image. With an AI key configured, {{ bot_name }} describes it; otherwise you get measured facts.</p>
+            <form class="stack" id="visionForm"><input type="file" name="image" accept="image/png,image/jpeg,image/gif,image/webp" required aria-label="Image file"><input name="question" placeholder="Question about the image (optional)" maxlength="400" aria-label="Question"><button class="btn primary" type="submit">Analyze image</button></form>
+            <div class="stack" id="visionOut" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- History -->
+      <section class="view" id="view-history">
+        <div class="panel inline-form"><input id="historySearch" placeholder="Search conversations" aria-label="Search conversations"><button class="btn danger" id="clearHistory"><svg class="ico"><use href="#i-trash"/></svg>Clear all</button></div>
+        <ul class="list cards" id="historyList"></ul>
+      </section>
+
+      <!-- Settings -->
+      <section class="view" id="view-settings">
+        <div class="grid2">
+          <form class="panel stack" id="settingsForm">
+            <h3>Voice</h3>
+            <label>Voice engine<select name="voice_engine"><option value="openai">OpenAI voice (Hindi, English, Hinglish - recommended)</option><option value="browser">Browser (Web Speech, one language)</option><option value="python">Python on this computer</option></select></label>
+            <label>Voice<select name="voice_name" id="voiceSelect"><option value="">System default</option></select></label>
+            <label>Speed <output id="o_rate"></output><input type="range" name="voice_rate" min="0.5" max="2" step="0.1"></label>
+            <label>Pitch <output id="o_pitch"></output><input type="range" name="voice_pitch" min="0" max="2" step="0.1"></label>
+            <label>Volume <output id="o_vol"></output><input type="range" name="voice_volume" min="0" max="1" step="0.1"></label>
+            <label>Language<select name="language"><option value="en-US">English (US)</option><option value="en-GB">English (UK)</option><option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option><option value="es-ES">Spanish</option><option value="fr-FR">French</option><option value="de-DE">German</option></select></label>
+            <label class="check"><input type="checkbox" name="auto_speak"> Speak replies aloud</label>
+            <label class="check"><input type="checkbox" name="continuous"> Continuous conversation mode</label>
+            <label>Wake word (continuous mode; leave empty to answer everything)<input name="wake_word" maxlength="20" placeholder="friday"></label>
+            <h3>Personal</h3>
+            <label>Default city (weather)<input name="city" maxlength="80"></label>
+            <div class="row"><button class="btn primary" type="submit">Save settings</button><button class="btn" type="button" id="testVoice">Test voice</button></div>
+          </form>
+          <div class="stack">
+            <div class="panel"><h3>What {{ bot_name }} remembers</h3><ul class="list" id="memoryList"></ul></div>
+            <div class="panel"><h3>System status</h3><ul class="list" id="statusList"></ul></div>
+            <form class="panel stack" id="pwForm"><h3>Change password</h3><input type="password" name="current" placeholder="Current password" required autocomplete="current-password" aria-label="Current password"><input type="password" name="new" placeholder="New password" required minlength="8" autocomplete="new-password" aria-label="New password"><button class="btn" type="submit">Update password</button></form>
+          </div>
+        </div>
+      </section>
+    </div>
+    {% include "_footer.html" %}
+  </main>
+
+  <!-- Floating assistant -->
+  <button class="fab" id="fab" aria-label="Open quick assistant"><canvas class="orb-canvas" data-orb width="64" height="64" aria-hidden="true"></canvas></button>
+  <div class="mini panel" id="mini" hidden>
+    <div class="mini-head"><strong>{{ bot_name }}</strong><span class="grow"></span><button class="icon-btn" id="miniClose" aria-label="Close"><svg class="ico"><use href="#i-x"/></svg></button></div>
+    <div class="messages" id="miniMessages"></div>
+    <form class="composer" id="miniComposer"><input id="miniInput" placeholder="Ask {{ bot_name }}..." maxlength="2000" autocomplete="off" aria-label="Quick message"><button type="button" class="icon-btn mic" id="miniMic" aria-label="Voice input"><svg class="ico"><use href="#i-mic"/></svg></button><button type="submit" class="icon-btn send" aria-label="Send"><svg class="ico"><use href="#i-send"/></svg></button></form>
+  </div>
+  <div class="modal" id="alarmModal" hidden><div class="panel stack"><h3 id="alarmTitle">Reminder</h3><p id="alarmText"></p><div class="row"><button class="btn primary" id="alarmDismiss">Dismiss</button><button class="btn" id="alarmSnooze">Snooze 5 min</button></div></div></div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/orb.js') }}"></script>
+<script src="{{ url_for('static', filename='js/voice.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "admin/base.html" %}
+{% block heading %}Conversation analytics{% endblock %}
+{% block content %}
+<div class="stats">
+  <div class="stat panel"><div class="num">{{ total }}</div><div class="muted">Assistant replies</div></div>
+  <div class="stat panel"><div class="num">{{ avg }}%</div><div class="muted">Average ML confidence</div></div>
+  <div class="stat panel"><div class="num">{{ fallback_rate }}%</div><div class="muted">Fallback rate</div></div>
+</div>
+<div class="grid2">
+  <div class="panel"><h3>Top intents</h3>{% for tag, c in top %}<div class="bar-row"><span>{{ tag }}</span><div class="bar"><i style="width: {{ (100 * c / top_max)|round }}%"></i></div><b>{{ c }}</b></div>{% else %}<p class="muted">No data yet.</p>{% endfor %}</div>
+  <div class="panel"><h3>Messages per day</h3><div class="cols">{% for d, c in days %}<div class="col" title="{{ d }}: {{ c }}"><i style="height: {{ (100 * c / day_max)|round }}%"></i><span>{{ d[:2] }}</span></div>{% endfor %}</div></div>
+  <div class="panel"><h3>Answer sources</h3>{% for s, c in sources %}<div class="bar-row"><span>{{ s }}</span><div class="bar"><i style="width: {{ (100 * c / total)|round if total else 0 }}%"></i></div><b>{{ c }}</b></div>{% else %}<p class="muted">No data yet.</p>{% endfor %}</div>
+  <div class="panel"><h3>Questions Friday couldn't classify</h3><p class="muted small">Add these as training examples in Datasets.</p><ul class="list">{% for q, c in unknown %}<li>{{ q[:100] }}<span class="muted small">{{ (c * 100)|round }}%</span></li>{% else %}<li class="muted">None.</li>{% endfor %}</ul></div>
+</div>
+{% endblock %}

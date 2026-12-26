@@ -1,0 +1,7 @@
+{% extends "admin/base.html" %}
+{% block heading %}Audit log{% endblock %}
+{% block content %}
+<div class="panel table-wrap"><table><thead><tr><th>Time (UTC)</th><th>User</th><th>Action</th><th>Detail</th><th>Result</th></tr></thead><tbody>
+{% for l in logs %}<tr><td class="muted small">{{ l.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ l.user_id }}</td><td>{{ l.action }}</td><td class="small">{{ l.detail }}</td><td>{{ 'ok' if l.ok else 'failed' }}</td></tr>
+{% else %}<tr><td colspan="5" class="muted">Nothing logged yet.</td></tr>{% endfor %}</tbody></table></div>
+{% endblock %}
